@@ -1,14 +1,15 @@
+"""Excel workbook -> DataStore."""
 import numpy as np
 import pandas as pd
 
-from DataStore import DataStore
+from data.data_store import DataStore
 
 
 class DataConverter:
 
     START = pd.Timestamp('2026-01-01')        # a Thursday
     FIRST_SUNDAY = 3                          # days from 1 Jan to Sunday 4 Jan
-    WINDOW_DAYS = 6                           # delivery window: due date minus 6 days
+    WINDOW_DAYS = 6                           # delivery window opens 6 days before the due date
 
     def __init__(self, datastore: DataStore, discretization_in_seconds: float = 3600):
         self._datastore = datastore

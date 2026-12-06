@@ -1,3 +1,6 @@
 /Solution/anaconda_projects
 Solution/DataAnalysis/anaconda_projects/db/project_filebrowser.db
 /Solution/.virtual_documents
+*.pyc
+*.log
+/Solution/DataAnalysis/.ipynb_checkpoints

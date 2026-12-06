@@ -1,5 +1,7 @@
+"""Container for all converted data."""
 from dataclasses import dataclass
 from typing import Any, Dict
+
 import numpy as np
 import pandas as pd
 
@@ -29,8 +31,8 @@ class DataStore:
 
     # Shipments (row i = order i)
     shipments_matrix: np.ndarray = None    # columns: origin ID, destination ID, due time
-    loaded_miles: np.ndarray = None        # l_i
-    market_cost: np.ndarray = None         # m_i
+    loaded_miles: np.ndarray = None
+    market_cost: np.ndarray = None
     earliest_time: np.ndarray = None       # window opens (time units from 1 Jan 2026 00:00)
     latest_time: np.ndarray = None         # window closes
     week_id: np.ndarray = None             # 0 = week starting Sunday 4 Jan 2026

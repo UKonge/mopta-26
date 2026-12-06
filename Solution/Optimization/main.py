@@ -2,8 +2,13 @@ import pickle
 
 import numpy as np
 
-from DataStore import DataStore
-from DataConverter import DataConverter
+from config import Config
+from data.data_converter import DataConverter
+from data.data_store import DataStore
+from data.week_instance import build_full_instance
+from model.builder import ModelBuilder
+from solve.solution import extract_solution, print_report
+from solve.solver import HighsSolver
 
 # ---------- Settings: edit these ----------
 FILEPATH = r"C:\Users\thisi\Documents\ORStuff\Data Projects\Mopta2026\mopta-26\Solution\Data\AIMMS-MOPTA Interfor data.xlsx"
@@ -30,18 +35,29 @@ def summarize(store: DataStore) -> None:
     print(f"Truck 0 is {store.idx_to_carrier[0]}, based at {store.idx_to_loc[home]}")
 
 
-def main() -> DataStore:
+def main():
+    cfg = Config()
+
+    print("[main] Step 1/5: loading data...")
     store = DataStore()
     DataConverter(store, discretization_in_seconds=TIME_UNIT_SECONDS).load(FILEPATH)
-    summarize(store)
 
-    if SAVE_PATH:
-        with open(SAVE_PATH, "wb") as f:
-            pickle.dump(store, f)
-        print(f"\nSaved to {SAVE_PATH}")
+    print("[main] Step 2/5: building the instance (all orders)...")
+    inst = build_full_instance(store, cfg)
 
-    return store
+    print("[main] Step 3/5: building the Pyomo model...")
+    model = ModelBuilder(inst, cfg).build()
+
+    print("[main] Step 4/5: solving with HiGHS...")
+    results = HighsSolver(cfg).solve(model)
+    print("Solver status:", results.termination_condition)
+
+    print("[main] Step 5/5: extracting and reporting the solution...")
+    # NOTE: extract_solution will raise an IndexError if the solver hit the time
+    # limit without finding any feasible solution. Guard with a status check if needed.
+    routes, tendered = extract_solution(model, inst)
+    print_report(routes, tendered, inst, cfg)
 
 
 if __name__ == "__main__":
-    store = main()
+    main()
